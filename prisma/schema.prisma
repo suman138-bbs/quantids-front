@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id String @id @default(cuid())
+
+  firebaseUid String? @unique
+
+  email String  @unique
+  name  String?
+
+  phone String?
+
+  role UserRole @default(PARENT)
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  trialBookings TrialBooking[]
+}
+
+model TrialBooking {
+  id String @id @default(cuid())
+  parentName String
+  childName  String
+  phone String
+  email String
+  grade   String
+  program String
+  trialDate String
+  trialTime String
+  status LeadStatus @default(NEW)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId String?
+  meetingLink String?
+  meetingId String?
+  notes String?
+  assignedTeacherId String?
+  contactedAt DateTime?
+  user User? @relation(fields: [userId], references: [id])
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  TRIAL_BOOKED
+  ATTENDED
+  CONVERTED
+  LOST
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  OPERATIONS
+  TEACHER
+  PARENT
+  STUDENT
+}
